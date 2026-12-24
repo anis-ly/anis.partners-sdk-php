@@ -178,6 +178,7 @@ final class ContractDriftTest extends TestCase
             'POST /v1/enrollments/{invitationId}/proof',
             'GET /v1/enrollments/{invitationId}/status',
             'POST /v1/diagnostics/signature',
+            'POST /v1/wallets/{walletId}/bulk-orders',
             'POST /v1/wallets/{walletId}/meter-charges',
             'GET /v1/meter-charges/{operationId}',
             'POST /v1/wallets/{walletId}/direct-recharges',
@@ -226,8 +227,8 @@ final class ContractDriftTest extends TestCase
         sort($sdkUnsigned);
         self::assertSame($signed, $sdkSigned);
         self::assertSame($unsigned, $sdkUnsigned);
-        self::assertCount(39, PartnerRoutes::all());
-        self::assertCount(19, $sdkSigned);
+        self::assertCount(40, PartnerRoutes::all());
+        self::assertCount(20, $sdkSigned);
         self::assertCount(20, $sdkUnsigned);
     }
 
@@ -263,11 +264,11 @@ final class ContractDriftTest extends TestCase
         $schemas = $components['schemas'] ?? null;
         self::assertIsArray($schemas);
         self::assertGreaterThanOrEqual(88, count($schemas), 'Keep the full gateway schema catalogue.');
-        self::assertCount(42, $contract);
-        self::assertCount(21, array_filter(self::contractRoutes(false), static fn(array $route): bool => $route['signed']));
+        self::assertCount(43, $contract);
+        self::assertCount(22, array_filter(self::contractRoutes(false), static fn(array $route): bool => $route['signed']));
         self::assertCount(21, array_filter(self::contractRoutes(false), static fn(array $route): bool => !$route['signed']));
-        self::assertCount(39, self::contractRoutes());
-        self::assertCount(39, $sdk);
+        self::assertCount(40, self::contractRoutes());
+        self::assertCount(40, $sdk);
         // Their refusal codes stay known so a response that carries one is typed.
         foreach (['partner_network_limit_reached', 'network_not_removable'] as $code) {
             self::assertNotSame(ErrorCode::Unknown, ErrorCode::parse($code));

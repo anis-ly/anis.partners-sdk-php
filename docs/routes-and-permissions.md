@@ -13,6 +13,7 @@
 | `catalogue()->getSubcategory()` | `GET /v1/wallets/{walletId}/catalog/subcategories/{subcategoryId}` | `catalogue:read` | none | no |
 | `catalogue()->listCards()` / `listCardsPage()` | `GET /v1/wallets/{walletId}/catalog/subcategories/{subcategoryId}/cards` | `catalogue:read` | none | no |
 | `orders()->create()` / `resume()` | `POST /v1/wallets/{walletId}/orders` | `orders:create` | order JSON | yes — verified |
+| `orders()->createBulk()` / `resumeBulk()` | `POST /v1/wallets/{walletId}/bulk-orders` | `orders:create` | order JSON with its lines | yes — verified |
 | `orders()->get($operationId)` | `GET /v1/orders/{operationId}` | `orders:read` or own-order `orders:create` | none | yes — verified |
 | `ownedCards()->list()` / `listPage()` | `GET /v1/wallets/{walletId}/owned-cards` | `cards:read` | none | no |
 | `ownedCards()->get()` | `GET /v1/wallets/{walletId}/owned-cards/{soldCardId}` | `cards:read` | none | no |

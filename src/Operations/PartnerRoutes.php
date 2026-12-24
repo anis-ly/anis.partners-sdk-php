@@ -31,6 +31,7 @@ final class PartnerRoutes
             new PartnerRoute('GET', '/v1/wallets/{walletId}/catalog/subcategories/{subcategoryId}', SignatureProfile::SafeRead, false, routeId: 'partner.catalogue.subcategory.read', requiredScope: 'catalogue:read', walletBound: true),
             new PartnerRoute('GET', '/v1/wallets/{walletId}/catalog/subcategories/{subcategoryId}/cards', SignatureProfile::SafeRead, false, routeId: 'partner.catalogue.subcategory-cards.list', requiredScope: 'catalogue:read', walletBound: true),
             new PartnerRoute('POST', '/v1/wallets/{walletId}/orders', SignatureProfile::OrderMutation, true, routeId: 'partner.orders.create', requiredScope: 'orders:create', walletBound: true),
+            new PartnerRoute('POST', '/v1/wallets/{walletId}/bulk-orders', SignatureProfile::OrderMutation, true, routeId: 'partner.bulk-orders.create', requiredScope: 'orders:create', walletBound: true),
             new PartnerRoute('GET', '/v1/orders/{operationId}', SignatureProfile::SafeRead, true, routeId: 'partner.orders.read', requiredScope: 'orders:read', walletBound: false),
             new PartnerRoute('GET', '/v1/wallets/{walletId}/owned-cards', SignatureProfile::SafeRead, false, routeId: 'partner.cards.list', requiredScope: 'cards:read', walletBound: true),
             new PartnerRoute('GET', '/v1/wallets/{walletId}/owned-cards/{soldCardId}', SignatureProfile::SafeRead, false, routeId: 'partner.cards.read', requiredScope: 'cards:read', walletBound: true),

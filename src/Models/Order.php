@@ -11,6 +11,7 @@ final readonly class Order implements \JsonSerializable
     /**
      * Keeps the order snapshot stable, including its optional delivered credentials.
      * @param list<RevealedCredential>|null $soldCards
+     * @param list<OrderLine>|null $lines The cards of a bulk order, which has no $cardId or $quantity.
      */
     public function __construct(
         public string $operationId,
@@ -26,6 +27,7 @@ final readonly class Order implements \JsonSerializable
         public ?string $externalReference = null,
         public ?string $failureCode = null,
         public ?bool $codesWithheld = null,
+        public ?array $lines = null,
     ) {}
 
     /**
@@ -57,6 +59,7 @@ final readonly class Order implements \JsonSerializable
             ModelData::nullableString($data, 'externalReference'),
             ModelData::nullableString($data, 'failureCode'),
             $withheld,
+            isset($data['lines']) ? array_map(OrderLine::fromArray(...), ModelData::objectList($data, 'lines')) : null,
         );
     }
 
@@ -92,6 +95,7 @@ final readonly class Order implements \JsonSerializable
             'externalReference' => $this->externalReference,
             'failureCode' => $this->failureCode,
             'codesWithheld' => $this->codesWithheld,
+            'lines' => $this->lines,
         ];
     }
 }

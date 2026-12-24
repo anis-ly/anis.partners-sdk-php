@@ -4,6 +4,15 @@ All notable changes to this project are documented here.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+
+- `orders()->createBulk()` and `resumeBulk()`: buy 1 to 20 different cards, at most 100 cards in all, in one order on one invoice, all or nothing. The outcomes and the recovery rule are those of `create()`.
+- `CreateBulkOrderRequest::totalOf()` adds the lines up exactly.
+- `Order::$lines` on every answer to a bulk order; `$cardId` and `$quantity` stay for an order of one card.
+- `AnisApiException::refusedLines()` names each card that caused the refusal of a bulk order, with its own code.
+
 ## [2.3.0] - 2026-11-11
 
 ### Added
