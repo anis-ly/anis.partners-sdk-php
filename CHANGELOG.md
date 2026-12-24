@@ -11,6 +11,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `orders()->createBulk()` and `resumeBulk()`: buy 1 to 20 different cards, at most 100 cards in all, in one order on one invoice, all or nothing. The outcomes and the recovery rule are those of `create()`.
 - `CreateBulkOrderRequest::totalOf()` adds the lines up exactly.
 - `Order::$lines` on every answer to a bulk order; `$cardId` and `$quantity` stay for an order of one card.
+- `operatorExchanges()`, for a company that operates a transfer for Anis: list and read the exchanges on it, and ask for a refund. `requestRefund()` answers when the request is accepted for a decision, not when money moved.
+- The error codes `refund_request_pending` and `refund_not_allowed`.
 - `AnisApiException::refusedLines()` names each card that caused the refusal of a bulk order, with its own code.
 
 ## [2.3.0] - 2026-11-11

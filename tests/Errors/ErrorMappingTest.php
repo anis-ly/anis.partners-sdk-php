@@ -78,6 +78,8 @@ final class ErrorMappingTest extends TestCase
             ErrorCode::DirectRechargeProductUnavailable->value => [AnisApiException::class, OrderRefusalOutcome::NotPlaced],
             ErrorCode::AmountOutOfRange->value => [AnisApiException::class, OrderRefusalOutcome::NotPlaced],
             ErrorCode::DirectRechargeNotSuspended->value => [AnisApiException::class, OrderRefusalOutcome::NotPlaced],
+            ErrorCode::RefundRequestPending->value => [AnisApiException::class, OrderRefusalOutcome::NotPlaced],
+            ErrorCode::RefundNotAllowed->value => [AnisApiException::class, OrderRefusalOutcome::NotPlaced],
             ErrorCode::WebhookEndpointInvalid->value => [AnisApiException::class, OrderRefusalOutcome::NotPlaced],
             ErrorCode::WebhookEndpointUnverified->value => [AnisApiException::class, OrderRefusalOutcome::NotPlaced],
         ];
@@ -189,9 +191,9 @@ final class ErrorMappingTest extends TestCase
     }
 
     #[Test]
-    public function it_knows_forty_eight_unique_public_codes(): void
+    public function it_knows_fifty_unique_public_codes(): void
     {
-        self::assertCount(48, array_filter(ErrorCode::cases(), static fn(ErrorCode $code): bool => $code !== ErrorCode::Unknown));
+        self::assertCount(50, array_filter(ErrorCode::cases(), static fn(ErrorCode $code): bool => $code !== ErrorCode::Unknown));
     }
 
     #[Test]

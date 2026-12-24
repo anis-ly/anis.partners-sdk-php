@@ -184,6 +184,9 @@ final class ContractDriftTest extends TestCase
             'POST /v1/wallets/{walletId}/direct-recharges',
             'GET /v1/direct-recharges/{operationId}',
             'PATCH /v1/direct-recharges/{operationId}/recipient',
+            'GET /v1/operator/exchanges',
+            'GET /v1/operator/exchanges/{exchangeId}',
+            'POST /v1/operator/exchanges/{exchangeId}/refund-requests',
             'PUT /v1/webhook-endpoint',
             'POST /v1/webhook-endpoint/test',
             'POST /v1/webhook-events/{eventId}/redeliver',
@@ -227,8 +230,8 @@ final class ContractDriftTest extends TestCase
         sort($sdkUnsigned);
         self::assertSame($signed, $sdkSigned);
         self::assertSame($unsigned, $sdkUnsigned);
-        self::assertCount(40, PartnerRoutes::all());
-        self::assertCount(20, $sdkSigned);
+        self::assertCount(43, PartnerRoutes::all());
+        self::assertCount(23, $sdkSigned);
         self::assertCount(20, $sdkUnsigned);
     }
 
@@ -264,11 +267,11 @@ final class ContractDriftTest extends TestCase
         $schemas = $components['schemas'] ?? null;
         self::assertIsArray($schemas);
         self::assertGreaterThanOrEqual(88, count($schemas), 'Keep the full gateway schema catalogue.');
-        self::assertCount(43, $contract);
-        self::assertCount(22, array_filter(self::contractRoutes(false), static fn(array $route): bool => $route['signed']));
+        self::assertCount(46, $contract);
+        self::assertCount(25, array_filter(self::contractRoutes(false), static fn(array $route): bool => $route['signed']));
         self::assertCount(21, array_filter(self::contractRoutes(false), static fn(array $route): bool => !$route['signed']));
-        self::assertCount(40, self::contractRoutes());
-        self::assertCount(40, $sdk);
+        self::assertCount(43, self::contractRoutes());
+        self::assertCount(43, $sdk);
         // Their refusal codes stay known so a response that carries one is typed.
         foreach (['partner_network_limit_reached', 'network_not_removable'] as $code) {
             self::assertNotSame(ErrorCode::Unknown, ErrorCode::parse($code));
