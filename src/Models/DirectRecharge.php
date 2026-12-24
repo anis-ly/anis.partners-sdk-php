@@ -33,6 +33,10 @@ final readonly class DirectRecharge implements \JsonSerializable
         public ?string $proofUrl,
         public ?string $reason,
         public ?DirectRechargePartialRefund $partialRefund,
+        /** The phone Anis may call about this order. Personal data. */
+        public ?string $contactPhone = null,
+        public ?string $referenceNumber = null,
+        public ?string $paymentFailureReason = null,
     ) {}
 
     /**
@@ -60,6 +64,9 @@ final readonly class DirectRecharge implements \JsonSerializable
             ModelData::nullableString($data, 'proofUrl'),
             ModelData::nullableString($data, 'reason'),
             self::optional($data, 'partialRefund', DirectRechargePartialRefund::fromArray(...)),
+            ModelData::nullableString($data, 'contactPhone'),
+            ModelData::nullableString($data, 'referenceNumber'),
+            ModelData::nullableString($data, 'paymentFailureReason'),
         );
     }
 

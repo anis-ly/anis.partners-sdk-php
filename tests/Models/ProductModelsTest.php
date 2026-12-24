@@ -36,6 +36,29 @@ final class ProductModelsTest extends TestCase
     }
 
     #[Test]
+    public function it_reads_the_optional_direct_recharge_members_only_when_stated(): void
+    {
+        $stated = ['contactPhone' => '+218910000000', 'referenceNumber' => 'REF-1', 'paymentFailureReason' => 'رصيد غير كاف'];
+        $read = \Anis\Partners\Models\DirectRecharge::fromArray(P::directRecharge('paymentFailed', $stated));
+        self::assertSame(array_values($stated), [$read->contactPhone, $read->referenceNumber, $read->paymentFailureReason]);
+
+        $silent = \Anis\Partners\Models\DirectRecharge::fromArray(P::directRecharge());
+        self::assertNull($silent->contactPhone);
+        self::assertArrayNotHasKey('referenceNumber', $silent->jsonSerialize());
+
+        $summary = P::directRecharge() + ['hasPartialRefund' => false, 'note' => 'Family support'];
+        $read = \Anis\Partners\Models\DirectRechargeSummary::fromArray($summary);
+        self::assertSame(['0.155000', 'Family support'], [$read->exchangeRate, $read->note]);
+        self::assertNotNull($read->price);
+        self::assertNotNull($read->commission);
+
+        unset($summary['price'], $summary['commission'], $summary['exchangeRate'], $summary['note']);
+        $read = \Anis\Partners\Models\DirectRechargeSummary::fromArray($summary);
+        self::assertNull($read->price);
+        self::assertArrayNotHasKey('commission', $read->jsonSerialize());
+    }
+
+    #[Test]
     public function it_keeps_leading_zeros_spaces_and_decimal_strings_exactly(): void
     {
         $charge = MeterCharge::fromArray(P::meterCharge('succeeded'));
