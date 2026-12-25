@@ -39,6 +39,40 @@ The total must equal unit price multiplied by quantity, both currencies must mat
 
 Five result types make the credential and payment state explicit; do not infer it from a nullable field or message text.
 
+## Several cards in one order
+
+`createBulk()` buys several different cards on **one invoice, all or nothing**: every card is sold, or nothing is sold or charged.
+
+```php
+use Anis\Partners\AnisPartnersClient;
+use Anis\Partners\Models\BulkOrderLineRequest;
+use Anis\Partners\Models\CreateBulkOrderRequest;
+use Anis\Partners\Models\OrderNotPlaced;
+use Anis\Partners\Models\OrderResult;
+
+/**
+ * Persist the operation id and the request before calling this.
+ * @param list<BulkOrderLineRequest> $lines each at the unitPrice read from the catalogue
+ */
+function buyTogether(AnisPartnersClient $anis, string $walletId, string $operationId, array $lines): OrderResult
+{
+    $request = new CreateBulkOrderRequest($lines, CreateBulkOrderRequest::totalOf($lines));
+    $result = $anis->orders()->createBulk($walletId, $operationId, $request);
+    if ($result instanceof OrderNotPlaced) {
+        foreach ($result->refusal->refusedLines() as $line) {
+            echo 'Refused: ', $line->cardId, ' ', $line->errorCode->value, PHP_EOL;
+        }
+    }
+
+    return $result;
+}
+```
+
+- 1 to 20 lines, each card once, one currency, and at most 100 cards over all the lines. The SDK checks these and the total before anything is sent.
+- The outcomes are the same five. To recover, call `resumeBulk()` with the same id and the same lines. An id already used for `create()` is refused here as `idempotency_conflict`, and the other way round.
+- `$order->lines` replaces `$cardId` and `$quantity`. Every credential names its card in `card->id`, which matches one line.
+- `refusedLines()` names **each** card that caused the refusal, with its own code, so you can order the others under a **new** id. It is empty when the refusal is about the whole order, such as the balance.
+
 ## Recovery is a signed POST
 
 `get()` reports state only; it does not dispatch or recover an order. Recovery is `resume()`, which sends the exact order body again with the same operation id and a fresh request signature. Never wrap the SDK's HTTP client in a retry layer that resends a request: it replays the same signed bytes and nonce, which Anis rejects as `replay_detected`. After a timeout, connection loss, unverifiable answer, or access refusal, call `resume()` with the stored intent.

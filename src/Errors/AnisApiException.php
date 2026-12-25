@@ -74,6 +74,35 @@ class AnisApiException extends \RuntimeException implements AnisPartnersExceptio
         return $messages;
     }
 
+    /**
+     * Names the cards that caused the refusal of a bulk order, each with its own code.
+     *
+     * Empty when the refusal is about the whole order (a balance, for example) and on every other call. A line that
+     * cannot be read is left out: the refusal itself stands either way.
+     *
+     * @return list<RefusedOrderLine>
+     */
+    public function refusedLines(): array
+    {
+        $extensions = $this->problem->extensions;
+        $lines = match (true) {
+            $extensions instanceof \stdClass => $extensions->lines ?? null,
+            is_array($extensions) => $extensions['lines'] ?? null,
+            default => null,
+        };
+        $refused = [];
+        foreach (is_array($lines) ? $lines : [] as $line) {
+            $line = $line instanceof \stdClass ? get_object_vars($line) : $line;
+            $cardId = is_array($line) ? $line['cardId'] ?? null : null;
+            $code = is_array($line) ? $line['code'] ?? null : null;
+            if (is_string($cardId) && is_string($code) && preg_match('/\A[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\z/Di', $cardId) === 1) {
+                $refused[] = new RefusedOrderLine(strtolower($cardId), ErrorCode::parse($code), $code);
+            }
+        }
+
+        return $refused;
+    }
+
     /** Returns the typed Anis problem code while getCode() retains the HTTP status. */
     public function errorCode(): ErrorCode
     {
