@@ -59,6 +59,19 @@ final class ProductModelsTest extends TestCase
     }
 
     #[Test]
+    public function it_reads_back_an_empty_recipient_value_it_wrote(): void
+    {
+        $recipient = [['key' => 'WhatsappNumber', 'value' => '']];
+        $recharge = \Anis\Partners\Models\DirectRecharge::fromArray(P::directRecharge('completed', ['recipient' => $recipient]));
+
+        $stored = json_decode(json_encode($recharge, JSON_THROW_ON_ERROR), true, flags: JSON_THROW_ON_ERROR);
+
+        self::assertIsArray($stored);
+        self::assertSame($recipient, $stored['recipient']);
+        self::assertEquals($recharge, \Anis\Partners\Models\DirectRecharge::fromArray($stored));
+    }
+
+    #[Test]
     public function it_keeps_leading_zeros_spaces_and_decimal_strings_exactly(): void
     {
         $charge = MeterCharge::fromArray(P::meterCharge('succeeded'));

@@ -17,6 +17,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `DirectRecharge::$contactPhone`, `$referenceNumber` and `$paymentFailureReason` on a full read, and `DirectRechargeSummary::$price`, `$commission`, `$exchangeRate` and `$note` on a list item. All of them are optional.
 - `AnisApiException::refusedLines()` names each card that caused the refusal of a bulk order, with its own code.
 
+### Fixed
+
+- `var_dump` and `print_r` no longer show the recipient's values, the contact phone or the note of a direct recharge.
+- An empty recipient value is kept when a direct recharge is written as JSON, so it can be read back.
+
 ## [2.3.0] - 2026-11-11
 
 ### Added

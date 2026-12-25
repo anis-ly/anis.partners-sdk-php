@@ -70,4 +70,15 @@ final readonly class OperatorExchange implements \JsonSerializable
     {
         return array_filter($this->serializeMembers(), static fn(mixed $member): bool => $member !== null);
     }
+
+    /**
+     * Hides the free note from var_dump and print_r; each recipient value hides itself.
+     * @return array<array-key, mixed>
+     */
+    public function __debugInfo(): array
+    {
+        return array_replace(get_object_vars($this), [
+            'note' => $this->note === null ? null : '<redacted>',
+        ]);
+    }
 }

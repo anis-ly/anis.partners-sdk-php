@@ -22,7 +22,7 @@ final readonly class DirectRechargeRecipientValue implements \JsonSerializable
      * Reads the wire members; an optional member that is absent stays null instead of receiving an invented value.
      * @param array<array-key, mixed> $data
      */
-    public static function fromArray(array $data): self
+    public static function fromArray(#[\SensitiveParameter] array $data): self
     {
         return new self(
             ModelData::requiredString($data, 'key'),
@@ -46,11 +46,26 @@ final readonly class DirectRechargeRecipientValue implements \JsonSerializable
     }
 
     /**
-     * Writes the members that are present; an absent optional member is left out rather than sent as null.
+     * Writes the members that are present, and always the value: an optional detail the buyer left out is an empty string.
      * @return array<array-key, mixed>
      */
     public function jsonSerialize(): array
     {
-        return array_filter($this->serializeMembers(), static fn(mixed $member): bool => $member !== null);
+        $members = array_filter($this->serializeMembers(), static fn(mixed $member): bool => $member !== null);
+        $members['value'] = $this->value;
+
+        return $members;
+    }
+
+    /**
+     * Hides the recipient's personal data from var_dump and print_r.
+     * @return array<array-key, mixed>
+     */
+    public function __debugInfo(): array
+    {
+        return array_replace(get_object_vars($this), [
+            'value' => '<redacted>',
+            'valueName' => $this->valueName === null ? null : '<redacted>',
+        ]);
     }
 }
