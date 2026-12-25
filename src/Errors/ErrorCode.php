@@ -43,6 +43,8 @@ enum ErrorCode: string
     case PurchaseNotAllowed = 'purchase_not_allowed';
     case QuantityUnavailable = 'quantity_unavailable';
     case RateLimited = 'rate_limited';
+    case RefundNotAllowed = 'refund_not_allowed';
+    case RefundRequestPending = 'refund_request_pending';
     case ReplayDetected = 'replay_detected';
     case RequestTimeout = 'request_timeout';
     case ResourceNotFound = 'resource_not_found';

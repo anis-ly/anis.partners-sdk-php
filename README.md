@@ -151,7 +151,11 @@ if ($result instanceof MeterChargeFinal && $result->charge->receipt !== null) {
 
 ## Coverage and proof
 
-The client covers profile, wallet, catalogue, order, meter charge, direct recharge, webhook endpoint and delivery, owned-card, reveal, diagnostic, access-stop, enrollment, and response-key routes. It covers every partner route except the three staging-only test endpoints for the allowed-address list, which are not part of the partner API you integrate against. Set timeouts and disable redirects on your PSR-18 HTTP client; signed partner requests must not be silently replayed to another location.
+`operatorExchanges()` is only for a company Anis assigned a transfer to: it lists and reads every exchange on it and
+asks for refunds. `requestRefund()` answers that the request waits for a decision, not that money moved; repeat the same
+key and request after a timeout.
+
+The client covers profile, wallet, catalogue, order, meter charge, direct recharge, operator exchange, webhook endpoint and delivery, owned-card, reveal, diagnostic, access-stop, enrollment, and response-key routes. It covers every partner route except the three staging-only test endpoints for the allowed-address list, which are not part of the partner API you integrate against. Set timeouts and disable redirects on your PSR-18 HTTP client; signed partner requests must not be silently replayed to another location.
 Conformance tests use the published request, response, safety-code, and enrollment vectors. Contract tests compare route paths, signature kinds, which routes' answers are signed, public error codes, enrollment fields, and signature-component order with the checked-in contracts. The repository sample is excluded from Composer archives; clone the repository or copy the sample into your application and update its autoload path.
 
 Typed error cases are generated from `contracts/error-catalogue.json`. Run `php tools/generate-errors.php` from a repository clone when updating the generated enum; the generator is not included in Composer archives.

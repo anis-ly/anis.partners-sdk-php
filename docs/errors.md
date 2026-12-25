@@ -33,6 +33,8 @@ Seven codes belong to meter charges, direct recharge and notifications. None is 
 | `direct_recharge_product_unavailable` | 409 | The product is unavailable for this wallet | Choose an available product priced for this wallet |
 | `amount_out_of_range` | 422 | The amount is outside the product limits | Choose an amount within the quoted limits |
 | `direct_recharge_not_suspended` | 409 | A recipient correction was sent while the recharge is not paused | Read the recharge; a correction needs the status `suspendedDataError` |
+| `refund_request_pending` | 409 | A refund request for the exchange already waits for a decision | Read the exchange until Anis decides |
+| `refund_not_allowed` | 409 | The exchange's state or amount does not allow this refund | Read the exchange; do not repeat the request |
 | `webhook_endpoint_invalid` | 422 | The notification address breaks the rules | Use HTTPS on port 443 with a host name that contains a dot, no user name, no fragment, at most 2048 characters |
 | `webhook_endpoint_unverified` | 409 | The endpoint is not verified | Set the endpoint and complete verification before testing or redelivering |
 

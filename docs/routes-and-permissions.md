@@ -36,6 +36,9 @@
 | `directRecharges()->create()` / `resume()` | `POST /v1/wallets/{walletId}/direct-recharges` | `direct_recharges:create` | recharge JSON | yes — verified |
 | `directRecharges()->get($operationId)` | `GET /v1/direct-recharges/{operationId}` | `direct_recharges:read` | none | yes — verified |
 | `directRecharges()->updateRecipient()` | `PATCH /v1/direct-recharges/{operationId}/recipient` | `direct_recharges:create` | recipient JSON | yes — verified |
+| `operatorExchanges()->getOperatorExchanges()` / `getOperatorExchangesPage()` | `GET /v1/operator/exchanges` | `operator_exchanges:read` | none | yes — verified |
+| `operatorExchanges()->get($exchangeId)` | `GET /v1/operator/exchanges/{exchangeId}` | `operator_exchanges:read` | none | yes — verified |
+| `operatorExchanges()->requestRefund()` | `POST /v1/operator/exchanges/{exchangeId}/refund-requests` | `operator_refunds:create` | refund JSON | yes — verified |
 | `webhookEndpoint()->get()` | `GET /v1/webhook-endpoint` | none | none | no |
 | `webhookEndpoint()->set()` | `PUT /v1/webhook-endpoint` | none | `{url}` | yes — verified |
 | `webhookEndpoint()->test()` | `POST /v1/webhook-endpoint/test` | none | `{}` | yes — verified |

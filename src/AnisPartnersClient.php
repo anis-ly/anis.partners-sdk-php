@@ -11,6 +11,7 @@ use Anis\Partners\Operations\DiagnosticsOperations;
 use Anis\Partners\Operations\DirectRechargeOperations;
 use Anis\Partners\Operations\DirectRechargeProductOperations;
 use Anis\Partners\Operations\MeterChargeOperations;
+use Anis\Partners\Operations\OperatorExchangeOperations;
 use Anis\Partners\Operations\OrderOperations;
 use Anis\Partners\Operations\OwnedCardOperations;
 use Anis\Partners\Operations\PartnerTransport;
@@ -47,6 +48,7 @@ final class AnisPartnersClient
         private readonly MeterChargeOperations $meterChargeOperations,
         private readonly DirectRechargeProductOperations $directRechargeProductOperations,
         private readonly DirectRechargeOperations $directRechargeOperations,
+        private readonly OperatorExchangeOperations $operatorExchangeOperations,
         private readonly WebhookEndpointOperations $webhookEndpointOperations,
         private readonly WebhookEventOperations $webhookEventOperations,
     ) {}
@@ -86,6 +88,7 @@ final class AnisPartnersClient
             new MeterChargeOperations($transport, $logger),
             new DirectRechargeProductOperations($transport),
             new DirectRechargeOperations($transport, $logger),
+            new OperatorExchangeOperations($transport),
             new WebhookEndpointOperations($transport),
             new WebhookEventOperations($transport),
         );
@@ -141,6 +144,11 @@ final class AnisPartnersClient
     public function directRecharges(): DirectRechargeOperations
     {
         return $this->directRechargeOperations;
+    }
+    /** Returns the exchanges and refund requests of a company that operates a transfer for Anis. */
+    public function operatorExchanges(): OperatorExchangeOperations
+    {
+        return $this->operatorExchangeOperations;
     }
     /** Returns the notification endpoint of the application. */
     public function webhookEndpoint(): WebhookEndpointOperations

@@ -11,7 +11,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `orders()->createBulk()` and `resumeBulk()`: buy 1 to 20 different cards, at most 100 cards in all, in one order on one invoice, all or nothing. The outcomes and the recovery rule are those of `create()`.
 - `CreateBulkOrderRequest::totalOf()` adds the lines up exactly.
 - `Order::$lines` on every answer to a bulk order; `$cardId` and `$quantity` stay for an order of one card.
+- `operatorExchanges()`, for a company that operates a transfer for Anis: list and read the exchanges on it, and ask for a refund. `requestRefund()` answers when the request is accepted for a decision, not when money moved.
+- The error codes `refund_request_pending` and `refund_not_allowed`.
+- `DirectRechargeRecipientField::$isRequired` says whether a create must carry a value; an optional field may be left out or sent empty.
+- `DirectRecharge::$contactPhone`, `$referenceNumber` and `$paymentFailureReason` on a full read, and `DirectRechargeSummary::$price`, `$commission`, `$exchangeRate` and `$note` on a list item. All of them are optional.
 - `AnisApiException::refusedLines()` names each card that caused the refusal of a bulk order, with its own code.
+
+### Fixed
+
+- `var_dump` and `print_r` no longer show the recipient's values, the contact phone or the note of a direct recharge.
+- An empty recipient value is kept when a direct recharge is written as JSON, so it can be read back.
 
 ## [2.3.0] - 2026-11-11
 

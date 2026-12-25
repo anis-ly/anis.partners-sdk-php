@@ -19,6 +19,8 @@ final readonly class DirectRechargeRecipientField implements \JsonSerializable
         public int $order,
         public ?string $validation,
         public ?LocalizedText $validationMessage,
+        /** Whether a create must carry a value. Null when the server does not say: then treat a field that has a validation as required. */
+        public ?bool $isRequired = null,
     ) {}
 
     /**
@@ -35,6 +37,7 @@ final readonly class DirectRechargeRecipientField implements \JsonSerializable
             ModelData::requiredInteger($data, 'order'),
             ModelData::nullableString($data, 'validation'),
             self::optional($data, 'validationMessage', LocalizedText::fromArray(...)),
+            isset($data['isRequired']) ? ModelData::requiredBoolean($data, 'isRequired') : null,
         );
     }
 
