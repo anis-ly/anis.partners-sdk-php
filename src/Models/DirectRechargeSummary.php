@@ -22,6 +22,10 @@ final readonly class DirectRechargeSummary implements \JsonSerializable
         public \DateTimeImmutable $requestedAt,
         public ?\DateTimeImmutable $completedAt,
         public bool $hasPartialRefund,
+        public ?Money $price = null,
+        public ?Money $commission = null,
+        public ?string $exchangeRate = null,
+        public ?string $note = null,
     ) {}
 
     /**
@@ -30,6 +34,9 @@ final readonly class DirectRechargeSummary implements \JsonSerializable
      */
     public static function fromArray(array $data): self
     {
+        $price = ModelData::object($data, 'price');
+        $commission = ModelData::object($data, 'commission');
+
         return new self(
             ModelData::requiredUuid($data, 'operationId'),
             DirectRechargeStatus::parse(ModelData::requiredString($data, 'status')),
@@ -41,6 +48,10 @@ final readonly class DirectRechargeSummary implements \JsonSerializable
             ModelData::requiredDateTime($data, 'requestedAt'),
             ModelData::dateTime($data, 'completedAt'),
             ModelData::requiredBoolean($data, 'hasPartialRefund'),
+            $price === null ? null : Money::fromArray($price),
+            $commission === null ? null : Money::fromArray($commission),
+            ModelData::nullableDecimalString($data, 'exchangeRate'),
+            ModelData::nullableString($data, 'note'),
         );
     }
 

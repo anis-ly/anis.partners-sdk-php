@@ -4,11 +4,16 @@ declare(strict_types=1);
 
 namespace Anis\Partners\Tests\Models;
 
+use Anis\Partners\Models\CreateDirectRechargeRequest;
+use Anis\Partners\Models\DirectRecharge;
+use Anis\Partners\Models\DirectRechargeRecipientInput;
+use Anis\Partners\Models\Money;
 use Anis\Partners\Models\Order;
 use Anis\Partners\Models\OrderCompleted;
 use Anis\Partners\Models\RevealedCredential;
 use Anis\Partners\Models\RevealedCredentialCollection;
 use Anis\Partners\Signing\SignedRequestHeaders;
+use Anis\Partners\Tests\Support\ProductPayloads as P;
 use Anis\Partners\Verification\VerifiableResponse;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -107,5 +112,23 @@ final class SecretRedactionTest extends TestCase
         self::assertStringNotContainsString('input-private', $dump . $printed);
         self::assertStringNotContainsString('nonce-private', $dump . $printed);
         self::assertStringNotContainsString('base-private', $dump . $printed);
+    }
+
+    #[Test]
+    public function it_hides_the_personal_data_of_a_direct_recharge(): void
+    {
+        $money = ['amount' => '10.000', 'currency' => 'LYD'];
+        $personal = ['note' => 'private-note', 'recipient' => [['key' => 'AccountNumber', 'value' => 'private-account', 'valueName' => 'private-name']]];
+        $recharge = DirectRecharge::fromArray(P::directRecharge('completed', ['contactPhone' => 'private-phone'] + $personal));
+        $create = new CreateDirectRechargeRequest('7d4e1a90-5b2c-4e7f-8a13-0c9d6e2b4f81', '10.000', Money::fromArray($money), [new DirectRechargeRecipientInput('AccountNumber', 'private-account')], 'private-note', null, 'private-phone');
+
+        ob_start();
+        var_dump($recharge, $create);
+        $diagnostics = (string) ob_get_clean() . print_r([$recharge, $create], true);
+
+        self::assertStringContainsString('AccountNumber', $diagnostics);
+        self::assertStringContainsString('<redacted>', $diagnostics);
+        self::assertStringNotContainsString('private-', $diagnostics);
+        self::assertSame(['private-phone', 'private-account'], [$recharge->contactPhone, $recharge->recipient[0]->value]);
     }
 }

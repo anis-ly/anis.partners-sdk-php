@@ -33,13 +33,17 @@ final readonly class DirectRecharge implements \JsonSerializable
         public ?string $proofUrl,
         public ?string $reason,
         public ?DirectRechargePartialRefund $partialRefund,
+        /** The phone Anis may call about this order. Personal data. */
+        public ?string $contactPhone = null,
+        public ?string $referenceNumber = null,
+        public ?string $paymentFailureReason = null,
     ) {}
 
     /**
      * Reads the wire members; an optional member that is absent stays null instead of receiving an invented value.
      * @param array<array-key, mixed> $data
      */
-    public static function fromArray(array $data): self
+    public static function fromArray(#[\SensitiveParameter] array $data): self
     {
         return new self(
             ModelData::requiredUuid($data, 'operationId'),
@@ -60,6 +64,9 @@ final readonly class DirectRecharge implements \JsonSerializable
             ModelData::nullableString($data, 'proofUrl'),
             ModelData::nullableString($data, 'reason'),
             self::optional($data, 'partialRefund', DirectRechargePartialRefund::fromArray(...)),
+            ModelData::nullableString($data, 'contactPhone'),
+            ModelData::nullableString($data, 'referenceNumber'),
+            ModelData::nullableString($data, 'paymentFailureReason'),
         );
     }
 
@@ -94,5 +101,17 @@ final readonly class DirectRecharge implements \JsonSerializable
     public function jsonSerialize(): array
     {
         return array_filter($this->serializeMembers(), static fn(mixed $member): bool => $member !== null);
+    }
+
+    /**
+     * Hides the contact phone and the free note from var_dump and print_r; each recipient value hides itself.
+     * @return array<array-key, mixed>
+     */
+    public function __debugInfo(): array
+    {
+        return array_replace(get_object_vars($this), [
+            'note' => $this->note === null ? null : '<redacted>',
+            'contactPhone' => $this->contactPhone === null ? null : '<redacted>',
+        ]);
     }
 }

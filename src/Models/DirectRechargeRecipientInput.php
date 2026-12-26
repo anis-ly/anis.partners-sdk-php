@@ -19,4 +19,13 @@ final readonly class DirectRechargeRecipientInput implements \JsonSerializable
     {
         return ['key' => $this->key, 'value' => $this->value];
     }
+
+    /**
+     * Hides the recipient's personal data from var_dump and print_r.
+     * @return array{key: string, value: string}
+     */
+    public function __debugInfo(): array
+    {
+        return ['key' => $this->key, 'value' => '<redacted>'];
+    }
 }

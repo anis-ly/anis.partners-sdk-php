@@ -53,7 +53,7 @@ final readonly class CreateDirectRechargeRequest implements \JsonSerializable
      * Rebuilds a request from its stored wire form, for example from the journal written before the create.
      * @param array<array-key, mixed> $data
      */
-    public static function fromArray(array $data): self
+    public static function fromArray(#[\SensitiveParameter] array $data): self
     {
         $recipient = [];
         foreach (ModelData::requiredObjectList($data, 'recipient') as $detail) {
@@ -111,5 +111,17 @@ final readonly class CreateDirectRechargeRequest implements \JsonSerializable
         }
 
         return $json;
+    }
+
+    /**
+     * Hides the contact phone and the free note from var_dump and print_r; each recipient detail hides itself.
+     * @return array<array-key, mixed>
+     */
+    public function __debugInfo(): array
+    {
+        return array_replace(get_object_vars($this), [
+            'note' => $this->note === null ? null : '<redacted>',
+            'contactPhone' => $this->contactPhone === null ? null : '<redacted>',
+        ]);
     }
 }

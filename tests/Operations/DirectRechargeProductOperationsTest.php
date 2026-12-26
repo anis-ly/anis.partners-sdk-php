@@ -70,8 +70,8 @@ final class DirectRechargeProductOperationsTest extends TestCase
     public function it_reads_a_product_with_its_recipient_fields_including_the_wire_for_member(): void
     {
         $data = self::product() + ['recipientFields' => [
-            ['key' => 'recipient_number', 'name' => ['ar' => 'رقم', 'en' => 'Number'], 'kind' => 'text', 'for' => 'recipient', 'order' => 1, 'validation' => '^01[0-9]{9}$', 'validationMessage' => ['ar' => 'غير صحيح', 'en' => 'Invalid number']],
-            ['key' => 'Sender', 'name' => ['en' => 'Sender'], 'kind' => 'list', 'for' => 'sender', 'order' => 2],
+            ['key' => 'recipient_number', 'name' => ['ar' => 'رقم', 'en' => 'Number'], 'kind' => 'text', 'for' => 'recipient', 'order' => 1, 'validation' => '^01[0-9]{9}$', 'validationMessage' => ['ar' => 'غير صحيح', 'en' => 'Invalid number'], 'isRequired' => true],
+            ['key' => 'Sender', 'name' => ['en' => 'Sender'], 'kind' => 'list', 'for' => 'sender', 'order' => 2, 'isRequired' => false],
             ['key' => 'Hint', 'name' => ['en' => 'Hint'], 'kind' => 'surprise', 'for' => 'elsewhere', 'order' => 3],
         ]];
         $product = self::client(self::wire(P::json($data)))->directRechargeProducts()->get(P::WALLET, P::PRODUCT);
@@ -82,6 +82,8 @@ final class DirectRechargeProductOperationsTest extends TestCase
         self::assertSame(DirectRechargeFieldKind::Unknown, $product->recipientFields[2]->kind);
         self::assertSame('recipient', $product->recipientFields[0]->jsonSerialize()['for']);
         self::assertSame('Invalid number', $product->recipientFields[0]->validationMessage?->en);
+        self::assertSame([true, false, null], array_map(static fn($field): ?bool => $field->isRequired, $product->recipientFields));
+        self::assertFalse($product->recipientFields[1]->jsonSerialize()['isRequired']);
     }
 
     #[Test]
