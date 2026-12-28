@@ -17,6 +17,8 @@ final readonly class ClientOptions
         public AcceptLanguage $acceptLanguage = AcceptLanguage::Unspecified,
         public int $signingKeyCacheSeconds = self::MAX_SIGNING_KEY_CACHE_SECONDS,
         public string $name = 'default',
+        /** Asks for the SVG card icons wherever an answer carries a card logo; PNG or JPEG otherwise, also while Anis has them switched off. */
+        public bool $svgCardIcons = false,
     ) {
         $parts = parse_url($authority);
         if ($parts === false || !isset($parts['scheme'], $parts['host']) || !in_array(strtolower($parts['scheme']), ['http', 'https'], true)
@@ -45,7 +47,7 @@ final readonly class ClientOptions
     /** @param array<string, mixed> $settings */
     public static function fromArray(array $settings): self
     {
-        $allowed = ['authority', 'signatureLifetimeSeconds', 'acceptLanguage', 'signingKeyCacheSeconds', 'name'];
+        $allowed = ['authority', 'signatureLifetimeSeconds', 'acceptLanguage', 'signingKeyCacheSeconds', 'name', 'svgCardIcons'];
         foreach (array_keys($settings) as $name) {
             if (!in_array($name, $allowed, true)) {
                 throw new \Anis\Partners\Errors\AnisPartnersInvalidArgumentException('ClientOptions::fromArray does not support setting $' . $name . '.');
@@ -80,7 +82,12 @@ final readonly class ClientOptions
             throw new \Anis\Partners\Errors\AnisPartnersInvalidArgumentException('ClientOptions::$name must be a non-empty string.');
         }
 
-        return new self($authority, $lifetime, $language, $cacheSeconds, $name);
+        $svgCardIcons = $settings['svgCardIcons'] ?? false;
+        if (!is_bool($svgCardIcons)) {
+            throw new \Anis\Partners\Errors\AnisPartnersInvalidArgumentException('ClientOptions::$svgCardIcons must be true or false.');
+        }
+
+        return new self($authority, $lifetime, $language, $cacheSeconds, $name, $svgCardIcons);
     }
 
     /** Returns the header value or null when the host has no presentation preference. */

@@ -72,6 +72,7 @@ $options = ClientOptions::fromArray([
     'authority' => 'https://partners.example',
     'signatureLifetimeSeconds' => 60,
     'acceptLanguage' => 'Arabic',
+    'svgCardIcons' => true, // SVG card logos; leave it out for PNG or JPEG
     'signingKeyCacheSeconds' => 300,
 ]);
 $signer = PemP256Signer::fromPemFile('/secure/partner-key.pem')->forKey($keyId);

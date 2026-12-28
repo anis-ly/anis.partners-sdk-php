@@ -72,6 +72,9 @@ final class PartnerTransport
             if ($language !== null) {
                 $request = $request->withHeader('Accept-Language', $language);
             }
+            if ($this->options->svgCardIcons) {
+                $request = $request->withHeader('X-Image-Set', 'svg');
+            }
             if ($enrollment) {
                 if ($this->enrollmentToken === null) {
                     throw new \Anis\Partners\Errors\AnisPartnersLogicException('An enrollment token is required for an enrollment request.');

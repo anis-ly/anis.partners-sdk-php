@@ -46,6 +46,21 @@ final class PartnerPipelineTest extends TestCase
     }
 
     #[Test]
+    public function it_asks_for_the_svg_card_icons_only_when_the_option_is_on(): void
+    {
+        foreach ([['svgCardIcons' => true], []] as $setting) {
+            $wire = new SignedFakeWire();
+            $wire->signResponses = false;
+            $wire->body = '{}';
+            $factory = new HttpFactory();
+            $options = ClientOptions::fromArray(['authority' => 'https://partners.example'] + $setting);
+            AnisPartnersClient::create($options, $wire->requestSigner(), $wire, $factory, $factory)->profile()->get();
+
+            self::assertSame($setting === [] ? '' : 'svg', $wire->requests[0]->getHeaderLine('X-Image-Set'));
+        }
+    }
+
+    #[Test]
     public function it_signs_a_safe_read_without_nonce_or_content_digest(): void
     {
         $wire = new SignedFakeWire();
