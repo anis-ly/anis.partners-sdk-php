@@ -1,6 +1,10 @@
 # Anis Partner SDK for PHP
 
-Version **2.3.0**. **1.x is deprecated — upgrade.**
+> **Beta.** 2.4.0-beta.1 is a test version and may still change. For live integrations use the stable **2.3.0**. Its new features
+> work only where Anis has opened them: bulk orders are not open in production yet, and the new card icons may still
+> come back as the older images there. See the [changelog](https://github.com/anis-ly/anis.partners-sdk-php/blob/v2.4.0-beta.1/CHANGELOG.md).
+
+Version **2.4.0-beta.1**. **1.x is deprecated — upgrade.**
 
 The PHP client for the Anis Partner API. It signs every request, verifies every answer Anis signs — orders, card
 reveals, access stops, enrollment and the signature self-check — and returns typed operations and order outcomes. See [test coverage](tests/PARITY.md) for local verification evidence.
@@ -16,7 +20,7 @@ Requires PHP 8.2–8.5 and OpenSSL. Install the package and one PSR-18 HTTP clie
 installed PSR-18 client and PSR-17 factories when you create the client.
 
 ```bash
-composer require anis-ly/partners:^2.2 guzzlehttp/guzzle
+composer require anis-ly/partners:2.4.0-beta.1 guzzlehttp/guzzle
 ```
 
 Alternatively install `symfony/http-client` and `nyholm/psr7` as your HTTP client and message implementation.
