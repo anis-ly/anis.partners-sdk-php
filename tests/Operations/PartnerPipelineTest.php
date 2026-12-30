@@ -46,9 +46,9 @@ final class PartnerPipelineTest extends TestCase
     }
 
     #[Test]
-    public function it_asks_for_the_svg_card_icons_only_when_the_option_is_on(): void
+    public function it_asks_for_the_new_card_icons_only_when_the_option_names_them(): void
     {
-        foreach ([['svgCardIcons' => true], []] as $setting) {
+        foreach (['svg' => ['cardIcons' => 'Svg'], 'png' => ['cardIcons' => 'png'], '' => []] as $sent => $setting) {
             $wire = new SignedFakeWire();
             $wire->signResponses = false;
             $wire->body = '{}';
@@ -56,8 +56,11 @@ final class PartnerPipelineTest extends TestCase
             $options = ClientOptions::fromArray(['authority' => 'https://partners.example'] + $setting);
             AnisPartnersClient::create($options, $wire->requestSigner(), $wire, $factory, $factory)->profile()->get();
 
-            self::assertSame($setting === [] ? '' : 'svg', $wire->requests[0]->getHeaderLine('X-Image-Set'));
+            self::assertSame($sent, $wire->requests[0]->getHeaderLine('X-Image-Set'));
         }
+
+        $this->expectException(\Anis\Partners\Errors\AnisPartnersInvalidArgumentException::class);
+        ClientOptions::fromArray(['authority' => 'https://partners.example', 'cardIcons' => 'gif']);
     }
 
     #[Test]

@@ -72,8 +72,9 @@ final class PartnerTransport
             if ($language !== null) {
                 $request = $request->withHeader('Accept-Language', $language);
             }
-            if ($this->options->svgCardIcons) {
-                $request = $request->withHeader('X-Image-Set', 'svg');
+            $cardIcons = $this->options->cardIconsHeader();
+            if ($cardIcons !== null) {
+                $request = $request->withHeader('X-Image-Set', $cardIcons);
             }
             if ($enrollment) {
                 if ($this->enrollmentToken === null) {
