@@ -17,6 +17,8 @@ final readonly class ClientOptions
         public AcceptLanguage $acceptLanguage = AcceptLanguage::Unspecified,
         public int $signingKeyCacheSeconds = self::MAX_SIGNING_KEY_CACHE_SECONDS,
         public string $name = 'default',
+        /** Asks for the new card icons wherever an answer carries a card logo; the older images otherwise, also while Anis has that set switched off. */
+        public CardIcons $cardIcons = CardIcons::Unspecified,
     ) {
         $parts = parse_url($authority);
         if ($parts === false || !isset($parts['scheme'], $parts['host']) || !in_array(strtolower($parts['scheme']), ['http', 'https'], true)
@@ -45,7 +47,7 @@ final readonly class ClientOptions
     /** @param array<string, mixed> $settings */
     public static function fromArray(array $settings): self
     {
-        $allowed = ['authority', 'signatureLifetimeSeconds', 'acceptLanguage', 'signingKeyCacheSeconds', 'name'];
+        $allowed = ['authority', 'signatureLifetimeSeconds', 'acceptLanguage', 'signingKeyCacheSeconds', 'name', 'cardIcons'];
         foreach (array_keys($settings) as $name) {
             if (!in_array($name, $allowed, true)) {
                 throw new \Anis\Partners\Errors\AnisPartnersInvalidArgumentException('ClientOptions::fromArray does not support setting $' . $name . '.');
@@ -80,7 +82,15 @@ final readonly class ClientOptions
             throw new \Anis\Partners\Errors\AnisPartnersInvalidArgumentException('ClientOptions::$name must be a non-empty string.');
         }
 
-        return new self($authority, $lifetime, $language, $cacheSeconds, $name);
+        $icons = $settings['cardIcons'] ?? '';
+        $cardIcons = match (is_string($icons) ? strtolower($icons) : null) {
+            'svg' => CardIcons::Svg,
+            'png' => CardIcons::Png,
+            'unspecified', '' => CardIcons::Unspecified,
+            default => throw new \Anis\Partners\Errors\AnisPartnersInvalidArgumentException('CardIcons must be Unspecified, Svg, or Png.'),
+        };
+
+        return new self($authority, $lifetime, $language, $cacheSeconds, $name, $cardIcons);
     }
 
     /** Returns the header value or null when the host has no presentation preference. */
@@ -90,6 +100,16 @@ final readonly class ClientOptions
             AcceptLanguage::Arabic => 'ar',
             AcceptLanguage::English => 'en',
             AcceptLanguage::Unspecified => null,
+        };
+    }
+
+    /** Returns the header value or null when the host keeps the older card images. */
+    public function cardIconsHeader(): ?string
+    {
+        return match ($this->cardIcons) {
+            CardIcons::Svg => 'svg',
+            CardIcons::Png => 'png',
+            CardIcons::Unspecified => null,
         };
     }
 }
